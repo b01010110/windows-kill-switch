@@ -27,12 +27,13 @@ try {
     Build-Executable 'dist\wks.exe' @('src\Cli.cs')
     Build-Executable 'dist\Recovery.exe' ($elevated + 'src\Recovery.cs')
     Build-Executable 'dist\KillSwitch.exe' ($elevated + $gui + '/win32icon:obj\KillSwitch.ico')
+    Build-Executable 'dist\WksTailRoute.exe' @('src\TailRouteService.cs')
     if ($Test) {
-        Build-Executable 'obj\Tests.exe' ($gui + @('src\Cli.cs','tests\Tests.cs','/main:KillSwitch.Tests'))
+        Build-Executable 'obj\Tests.exe' ($gui + @('src\Cli.cs','tests\Tests.cs','src\TailRouteService.cs','/main:KillSwitch.Tests'))
         & .\obj\Tests.exe
         if ($LASTEXITCODE -ne 0) { throw 'Tests failed' }
     }
     if ($Package) {
-        Compress-Archive -LiteralPath @('dist\KillSwitch.exe','dist\Recovery.exe','dist\wks.exe','README.md','LICENSE') -DestinationPath 'dist\Windows-Kill-Switch-x64.zip' -Force
+        Compress-Archive -LiteralPath @('dist\KillSwitch.exe','dist\Recovery.exe','dist\wks.exe','dist\WksTailRoute.exe','tools\TailRouteService.ps1','README.md','LICENSE') -DestinationPath 'dist\Windows-Kill-Switch-x64.zip' -Force
     }
 } finally { Pop-Location }

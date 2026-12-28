@@ -488,6 +488,37 @@ namespace KillSwitch
             Assert(Rule.Build(p, 77, false, 0, 0, 88).Count(r => r.Tailscale) == 8, "IPv4-only adapter");
         }
 
+        static void RouteServiceTests()
+        {
+            var vpn = new Tunnel { Name = "AmneziaVPN", Up = true, Luid = 91, Id = Guid.NewGuid().ToString() };
+            var lan = new Tunnel { Name = "Ethernet", Up = true, DirectRisk = true, Luid = 37, Id = Guid.NewGuid().ToString() };
+            var devices = new[] { vpn, lan };
+            var p = new Profile { TailUplink = lan.Id, Allow = new[] { "203.0.113.3 udp 1234" },
+                Rdp = new TailRdp { AdapterId = Guid.NewGuid().ToString(), AllClients = true, Local = "100.72.1.1" },
+                Grants = new[] { new AdapterGrant { Name = vpn.Name, Full = true, Id = vpn.Id } } };
+            p.Validate();
+            var state = new State { Profile = p, Installed = true };
+            var routes = new[] { new Routes.Row { Family = 2, Luid = vpn.Luid, Protocol = 3 },
+                new Routes.Row { Family = 2, Luid = lan.Luid, Gateway = 1 },
+                new Routes.Row { Family = 2, Luid = lan.Luid, Gateway = 1, Bits = 32,
+                    Address = BitConverter.ToUInt32(Endpoint.Parse("203.0.113.3").Address, 0) } };
+            Func<ulong> selected = () => TailRouteService.SelectVpn(state, devices, routes);
+            Assert(selected() == vpn.Luid, "validated Amnezia uplink");
+            state.Trial = true; Assert(selected() == 0, "no trial routes"); state.Trial = false;
+            state.Installed = false; Assert(selected() == 0, "no routes without WFP"); state.Installed = true;
+            state.Warning = "warning"; Assert(selected() == 0, "fail closed on warning"); state.Warning = "";
+            vpn.Up = false; Assert(selected() == 0, "VPN down"); vpn.Up = true;
+            routes[2].Bits = 24; Assert(selected() == 0, "server host route required"); routes[2].Bits = 32;
+            p.TailUplink = null; Assert(selected() == 0, "direct mode opt in");
+            var pair = new[] { TailRouteService.Half(91, false), TailRouteService.Half(91, true) };
+            Assert(pair[0].Cidr == "0.0.0.0/1" && pair[1].Cidr == "128.0.0.0/1", "IPv4 halves");
+            Assert(TailRouteService.Covered(pair, 91) && !TailRouteService.Covered(pair, 37), "owned routes only");
+            Assert(!TailRouteService.Covered(pair.Take(1).ToArray(), 91), "no partial coverage");
+            Assert(!TailRouteService.Covered(new[] { pair[0], pair[0] }, 91), "no duplicate coverage");
+            pair[1].Metric++;
+            Assert(!TailRouteService.Covered(pair, 91) && !TailRouteService.OwnHalf(pair[1], 91), "foreign metric preserved");
+        }
+
         static void TailDirectTests()
         {
             var nic = new Tunnel { Id = Guid.NewGuid().ToString(), Name = "Ethernet", Luid = 7 };
@@ -1088,6 +1119,10 @@ namespace KillSwitch
                     view.SetTailDirect(nic.Id);
                     var tcpPath = TailDirect.TcpPath();
                     ((TextBlock)view.Window.FindName("TailRoute")).Text = tcpPath;
+                    var routing = TailDirect.RoutingStatus();
+                    ((TextBlock)view.Window.FindName("TailRouting")).Text = routing;
+                    Assert(!String.IsNullOrEmpty(routing), "route service status");
+                    Console.WriteLine(routing);
                     Console.WriteLine(tcpPath);
                     profile = view.Draft();
                     rules = Rule.Build(profile, profile.Resolve(), false);
@@ -1124,6 +1159,7 @@ namespace KillSwitch
                 TailTests();
                 AllClientsTests();
                 TailDirectTests();
+                RouteServiceTests();
                 AddressTests();
                 SettingsTests();
                 LayoutTests();

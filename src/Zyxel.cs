@@ -137,10 +137,16 @@ namespace KillSwitch
         internal struct Row
         {
             [FieldOffset(0)] public ulong Luid;
+            [FieldOffset(8)] public uint IfIndex;
             [FieldOffset(12)] public ushort Family;
             [FieldOffset(16)] public uint Address;
             [FieldOffset(40)] public byte Bits;
+            [FieldOffset(44)] public ushort NextFamily;
             [FieldOffset(48)] public uint Gateway;
+            [FieldOffset(72)] public byte SiteBits;
+            [FieldOffset(76)] public uint ValidLifetime;
+            [FieldOffset(80)] public uint PreferredLifetime;
+            [FieldOffset(84)] public uint Metric;
             [FieldOffset(88)] public uint Protocol;
             public string Cidr { get { return new IPAddress(BitConverter.GetBytes(Address)) + "/" + Bits; } }
             public bool Managed { get { return Family == 2 && Protocol == 3 && Gateway != 0; } }

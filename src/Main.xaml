@@ -1,6 +1,6 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Windows Kill Switch 1.12.2" Width="762" Height="900" MinWidth="645" MinHeight="510"
+        Title="Windows Kill Switch 1.13.0" Width="762" Height="900" MinWidth="645" MinHeight="510"
         WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" FontSize="14"
         Background="#F2F5F8" Foreground="#152B42" UseLayoutRounding="True">
   <Window.Resources>
@@ -85,7 +85,7 @@
                 <CheckBox Name="TailDirect" FontWeight="SemiBold" Content="Прямой выход для службы Tailscale без основного VPN"/>
                 <TextBlock Name="TailHint" Style="{StaticResource Note}" Margin="23,4,0,0"/>
                 <StackPanel Name="TailSetup" Margin="23,4,0,0" Visibility="Collapsed">
-                  <TextBlock Text="Windows выбирает маршрут. При смене VPN может потребоваться повторный вход по RDP." Style="{StaticResource Note}"/>
+                  <TextBlock Name="TailRouting" Text="При смене VPN может потребоваться повторный вход по RDP." Style="{StaticResource Note}"/>
                   <TextBox Name="TailPath" IsReadOnly="True" BorderThickness="0" Background="Transparent" Foreground="#076653" Padding="0,3"/>
                   <TextBlock Name="TailHealth" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="#8B471B" Visibility="Collapsed"/>
                   <TextBlock Name="TailRoute" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="#203A50"/>

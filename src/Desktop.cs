@@ -166,17 +166,23 @@ namespace KillSwitch
             {
                 var snapshot = await System.Threading.Tasks.Task.Run(() => {
                     var devices = Tunnel.All().ToArray();
-                    return new { All = devices, Status = connections.Read(devices), Path = showPath ? TailDirect.TcpPath() : "" };
+                    return new { All = devices, Status = connections.Read(devices), Path = showPath ? TailDirect.TcpPath() : "",
+                        Routing = showPath ? TailDirect.RoutingStatus() : "" };
                 });
                 if (!closed && version == adapterVersion)
                 {
                     SyncAdapters(snapshot.All, snapshot.Status);
                     Find<TextBlock>("TailRoute").Text = snapshot.Path;
+                    Find<TextBlock>("TailRouting").Text = snapshot.Routing;
                 }
             }
             catch (Exception)
             {
-                if (!closed && version == adapterVersion) Find<TextBlock>("TailRoute").Text = "Не удалось обновить данные о соединениях.";
+                if (!closed && version == adapterVersion)
+                {
+                    Find<TextBlock>("TailRouting").Text = "";
+                    Find<TextBlock>("TailRoute").Text = "Не удалось обновить данные о соединениях.";
+                }
                 if (!closed && version == adapterVersion) foreach (var row in Rows)
                     row.Status(null, LinkStatus.Unknown("Ошибка опроса Windows. Проверка повторится автоматически."));
             }
