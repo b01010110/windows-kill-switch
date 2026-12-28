@@ -1,0 +1,40 @@
+<Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        BorderBrush="#E1E9F0" BorderThickness="0,1,0,0" Padding="0,9,0,9">
+  <StackPanel>
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="154"/>
+        <ColumnDefinition Width="158"/>
+      </Grid.ColumnDefinitions>
+      <StackPanel Margin="0,0,10,0">
+        <CheckBox Name="Trust" FontWeight="SemiBold" VerticalAlignment="Center">
+            <TextBlock Name="Title" TextTrimming="CharacterEllipsis"/>
+          </CheckBox>
+        <TextBlock Name="Driver" FontSize="12" Foreground="#52697D" Margin="23,2,0,0" TextTrimming="CharacterEllipsis"/>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Name="StatusPanel" VerticalAlignment="Center" Margin="2,0,6,0">
+        <StackPanel Orientation="Horizontal">
+          <Ellipse Name="StatusDot" VerticalAlignment="Center" Width="8" Height="8" Margin="0,2,7,0"/>
+          <TextBlock Name="State" VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold"/>
+        </StackPanel>
+        <TextBlock Name="InterfaceState" Margin="15,2,0,0" FontSize="12" Foreground="#52697D"/>
+      </StackPanel>
+      <ComboBox Grid.Column="2" Name="Mode" VerticalAlignment="Center" Padding="8,5" Background="White"
+                BorderBrush="#BFCEDB" MinHeight="31" FontSize="13" ToolTip="Режим применяется, только если адаптер отмечен."/>
+    </Grid>
+    <DockPanel Name="Extra" Visibility="Collapsed" Margin="23,5,0,0">
+      <Button Name="Detect" DockPanel.Dock="Right" Content="Обновить" VerticalAlignment="Top" Margin="7,0,0,0"
+              Padding="9,4" FontSize="12" ToolTip="Заново определить параметры подключённого адаптера"/>
+      <TextBlock Name="Info" FontSize="12" Foreground="#08715E" TextWrapping="Wrap" VerticalAlignment="Center"/>
+    </DockPanel>
+    <StackPanel Name="FilterPanel" Visibility="Collapsed" Margin="23,8,0,0">
+      <TextBlock Text="По одному правилу на строку. Например, 10.0.0.0/8, tcp 443 или 10.1.0.0/16 local tcp 3389."
+                 FontSize="12" Foreground="#496277" Margin="0,0,0,5" TextWrapping="Wrap"/>
+      <TextBox Name="Limits" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+               Height="68" Padding="8,5" BorderBrush="#BFCEDB" FontFamily="Consolas" FontSize="14" Background="#FAFCFD"
+               ToolTip="IP и подсеть относятся к удалённому узлу. Без local порт удалённый, с local — порт этого ПК."/>
+    </StackPanel>
+  </StackPanel>
+</Border>

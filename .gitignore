@@ -1,0 +1,6 @@
+/dist/
+/obj/
+*.user
+*.suo
+.vs/
+kill-switch.json
